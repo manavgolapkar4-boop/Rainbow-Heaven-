@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Rainbow Heaven – Homemade Cakes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Razorpay Checkout SDK -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        :root{
+          --brown:#3B1F0A;--cream:#FFF8F0;--caramel:#C8702A;--gold:#E8A830;--light:#FFF3E8;
+          --card:#FFFAF5;--text:#2A1505;--muted:#8B6340;--border:#F0DCC8;
+          --shadow:0 2px 16px rgba(59,31,10,0.10);--radius:16px;
+          --green:#1a7a4a;
+        }
+        body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;overflow-x:hidden}
+
+        /* TOP NAV */
+        .topnav{background:var(--brown);padding:12px 20px 18px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+        .topnav .logo{font-family:'Playfair Display',serif;color:#fff;font-size:22px;letter-spacing:.5px}
+        .topnav .tagline{color:var(--gold);font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-top:1px}
+        .topnav .cartbtn{position:absolute;right:20px;top:14px;background:var(--caramel);border:none;border-radius:50px;padding:8px 14px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:transform .2s}
+        .cartbtn:active{transform:scale(0.95)}
+        .cartbtn .badge{background:var(--gold);color:var(--brown);border-radius:50px;padding:1px 6px;font-size:11px;font-weight:700;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+        /* HERO BANNER */
+        .hero{background:linear-gradient(135deg,var(--brown) 0%,#6B3A1A 100%);padding:28px 24px 36px;position:relative;overflow:hidden}
+        .hero::after{content:'';position:absolute;right:-30px;top:-30px;width:180px;height:180px;background:rgba(232,168,48,0.12);border-radius:50%}
+        .hero::before{content:'';position:absolute;left:-20px;bottom:-20px;width:120px;height:120px;background:rgba(200,112,42,0.15);border-radius:50%}
+        .hero-tag{background:var(--gold);color:var(--brown);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:20px;display:inline-block;margin-bottom:12px}
+        .hero h1{font-family:'Playfair Display',serif;color:#fff;font-size:28px;line-height:1.25;margin-bottom:8px}
+        .hero p{color:rgba(255,255,255,0.75);font-size:13px;line-height:1.6;margin-bottom:20px}
+        .hero-pills{display:flex;gap:8px;flex-wrap:wrap}
+        .hero-pill{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;font-size:11px;padding:5px 12px;border-radius:20px;font-weight:500}
+
+        /* PROMO BANNER */
+        .promo-banner{background:linear-gradient(90deg,var(--gold),var(--caramel));margin:20px;padding:16px 20px;border-radius:var(--radius);display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);animation:slideIn .5s ease}
+        .promo-icon{font-size:32px;animation:bounce 1s infinite}
+        .promo-text{flex:1}
+        .promo-text h4{color:#fff;font-size:14px;font-weight:700;margin-bottom:2px}
+        .promo-text p{color:rgba(255,255,255,0.9);font-size:11px}
+        @keyframes slideIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+        /* SEARCH BAR */
+        .search-section{padding:16px 20px 0}
+        .search-bar{position:relative}
+        .search-bar input{width:100%;padding:12px 40px 12px 16px;border:2px solid var(--border);border-radius:12px;font-size:14px;background:#fff;transition:all .2s}
+        .search-bar input:focus{outline:none;border-color:var(--caramel);box-shadow:0 0 0 3px rgba(200,112,42,0.1)}
+        .search-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--muted)}
+
+        /* QUICK FILTERS */
+        .quick-filters{padding:16px 20px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+        .quick-filters::-webkit-scrollbar{display:none}
+        .quick-chip{background:#fff;border:1.5px solid var(--border);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .2s}
+        .quick-chip.active{background:var(--brown);color:#fff;border-color:var(--brown)}
+
+        /* SECTION TITLE */
+        .section{padding:24px 20px 0}
+        .section-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--brown);margin-bottom:4px}
+        .section-sub{font-size:12px;color:var(--muted);margin-bottom:16px;letter-spacing:.3px;line-height:1.5}
+
+        /* SORT & FILTER */
+        .sort-filter{display:flex;gap:8px;padding:0 20px;margin-bottom:8px}
+        .sort-btn{flex:1;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:4px;transition:all .2s}
+        .sort-btn.active{background:var(--light);border-color:var(--caramel);color:var(--brown)}
+        .sort-btn:active{transform:scale(0.95)}
+
+        /* FILTER TABS */
+        .tabs{display:flex;gap:8px;overflow-x:auto;padding:0 20px;scrollbar-width:none;margin-bottom:4px}
+        .tabs::-webkit-scrollbar{display:none}
+        .tab{flex:0 0 auto;padding:7px 16px;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:all .2s}
+        .tab.active{background:var(--brown);color:#fff;border-color:var(--brown)}
+        .tab:active{transform:scale(0.95)}
+
+        /* CAKE CARDS */
+        .cakes-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 20px}
+        .cake-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow);transition:all .2s;position:relative}
+        .cake-card:active{transform:scale(0.97)}
+        .cake-img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#f0e0cc}
+        .cake-img-placeholder{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,#f5e8d8,#ffe0c0)}
+        .cake-badge{position:absolute;top:8px;right:8px;background:var(--gold);color:var(--brown);font-size:9px;font-weight:700;padding:4px 8px;border-radius:12px;letter-spacing:.5px;z-index:5}
+        .cake-body{padding:10px 12px 12px}
+        .cake-name{font-family:'Playfair Display',serif;font-size:14px;color:var(--text);margin-bottom:2px;line-height:1.3}
+        .cake-desc{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.4}
+        .cake-prices{margin-bottom:10px}
+        .price-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:3px}
+        .price-label{color:var(--muted)}
+        .price-val{font-weight:600;color:var(--caramel)}
+        .add-btn{width:100%;background:var(--brown);color:#fff;border:none;border-radius:10px;padding:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+        .add-btn:active{background:var(--caramel);transform:scale(0.95)}
+
+        /* FAVORITES BUTTON */
+        .fav-btn{position:absolute;top:8px;left:8px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer;z-index:10;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+        .fav-btn:active{transform:scale(0.9)}
+        @keyframes heartBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+        /* INFO BAR */
+        .info-bar{display:flex;gap:0;margin:20px 20px 0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+        .info-item{flex:1;padding:14px 10px;background:#fff;text-align:center;border-right:1px solid var(--border)}
+        .info-item:last-child{border-right:none}
+        .info-icon{font-size:20px;margin-bottom:4px}
+        .info-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+        .info-val{font-size:12px;font-weight:600;color:var(--text);margin-top:1px}
+
+        /* CART DRAWER */
+        .cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+        .cart-overlay.open{display:flex}
+        .cart-drawer{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:430px;max-height:85vh;overflow-y:auto;padding:0 0 32px;animation:slideUp .3s}
+        @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+        .cart-handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:12px auto 20px}
+        .cart-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);padding:0 20px 16px;border-bottom:1px solid var(--border)}
+        .cart-empty{text-align:center;padding:40px 20px;color:var(--muted)}
+        .cart-empty .e-icon{font-size:48px;margin-bottom:12px}
+        .cart-item{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border)}
+        .ci-name{flex:1;font-size:14px;font-weight:500;color:var(--text)}
+        .ci-size{font-size:11px;color:var(--muted)}
+        .ci-price{font-size:14px;font-weight:600;color:var(--caramel);min-width:60px;text-align:right}
+        .ci-remove{background:none;border:none;font-size:18px;color:#ccc;cursor:pointer;padding:4px;transition:all .2s}
+        .ci-remove:active{transform:rotate(90deg);color:#f44}
+        .cart-total{padding:16px 20px 0;display:flex;justify-content:space-between;align-items:center}
+        .total-label{font-size:14px;color:var(--muted)}
+        .total-val{font-family:'Playfair Display',serif;font-size:24px;color:var(--brown)}
+
+        /* DISCOUNT CODE */
+        .discount-section{padding:12px 20px 0}
+        .discount-input{display:flex;gap:8px}
+        .discount-input input{flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif}
+        .discount-input input:focus{outline:none;border-color:var(--caramel)}
+        .discount-input button{padding:10px 20px;background:var(--caramel);color:#fff;border:none;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+        .discount-msg{margin-top:8px;font-size:12px;padding:8px 10px;border-radius:6px}
+        .discount-msg.success{background:#d4edda;color:#155724}
+        .discount-msg.error{background:#f8d7da;color:#721c24}
+
+        /* PAYMENT BUTTONS */
+        .payment-section{padding:16px 20px 0}
+        .payment-divider{text-align:center;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;margin:10px 0;position:relative}
+        .payment-divider::before,.payment-divider::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--border)}
+        .payment-divider::before{left:0}
+        .payment-divider::after{right:0}
+
+        .pay-btn{width:100%;border:none;border-radius:14px;padding:15px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:.3px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+        .pay-btn:active{transform:scale(0.98)}
+        .pay-btn:last-child{margin-bottom:0}
+
+        /* Razorpay button — signature blue */
+        .pay-razorpay{background:#1a56db;color:#fff}
+        .pay-razorpay:hover{background:#1447c0}
+
+        /* WhatsApp button */
+        .pay-whatsapp{background:#25D366;color:#fff}
+        .pay-whatsapp:hover{background:#1eb856}
+
+        /* Payment methods icons strip */
+        .pay-methods{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+        .pay-method-tag{background:var(--light);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:4px}
+
+        /* PAYMENT SUCCESS MODAL */
+        .success-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:24px}
+        .success-overlay.open{display:flex}
+        .success-card{background:#fff;border-radius:24px;width:100%;max-width:380px;padding:32px 24px;text-align:center;animation:popIn .4s cubic-bezier(0.175,0.885,0.32,1.275)}
+        @keyframes popIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+        .success-icon{font-size:64px;margin-bottom:16px;animation:celebrate 1s ease}
+        @keyframes celebrate{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+        .success-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--green);margin-bottom:8px}
+        .success-msg{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+        .success-order-id{background:var(--light);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12px;margin-bottom:20px}
+        .success-order-id .label{color:var(--muted);font-size:11px;margin-bottom:4px}
+        .success-order-id .val{font-weight:700;color:var(--brown);font-size:14px;letter-spacing:.5px}
+        .success-close{width:100%;background:var(--brown);color:#fff;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:10px}
+        .success-wa{width:100%;background:#25D366;color:#fff;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+        /* CONTACT */
+        .contact-section{margin:20px;background:var(--light);border-radius:var(--radius);padding:20px;border:1px solid var(--border)}
+        .contact-section h4{font-family:'Playfair Display',serif;font-size:16px;color:var(--brown);margin-bottom:12px}
+        .contact-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+        .contact-row:last-child{margin-bottom:0}
+        .c-icon{width:36px;height:36px;border-radius:50%;background:var(--brown);display:flex;align-items:center;justify-content:center;font-size:16px}
+        .c-text .label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600}
+        .c-text .val{font-size:14px;font-weight:600;color:var(--text)}
+
+        /* MAP */
+        .map-frame{width:100%;height:200px;border:none;border-radius:10px;margin-top:12px}
+        .map-btn{width:100%;background:var(--caramel);color:#fff;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;margin-top:10px;font-family:'DM Sans',sans-serif;transition:all .2s}
+        .map-btn:active{transform:scale(0.98)}
+
+        /* BOTTOM NAV */
+        .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid var(--border);display:flex;padding:8px 0 20px;z-index:150;box-shadow:0 -2px 8px rgba(0,0,0,0.05)}
+        .bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:all .2s}
+        .bnav-item:active{transform:scale(0.9)}
+        .bnav-icon{font-size:20px}
+        .bnav-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.3px}
+        .bnav-item.active .bnav-label{color:var(--brown)}
+        .bnav-item.active .bnav-icon{filter:sepia(1) saturate(3) hue-rotate(-10deg)}
+        .page-footer{height:90px}
+
+        /* SIZE PICKER MODAL */
+        .size-modal{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+        .size-modal.open{display:flex}
+        .size-sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:430px;padding:20px 20px 40px;animation:slideUp .3s}
+        .size-sheet h3{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);margin-bottom:6px}
+        .size-sheet p{font-size:12px;color:var(--muted);margin-bottom:20px}
+        .size-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .size-opt{border:2px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;text-align:center;transition:all .2s}
+        .size-opt:active{transform:scale(0.95)}
+        .size-opt.selected{border-color:var(--brown);background:var(--light)}
+        .size-opt .s-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+        .size-opt .s-price{font-size:16px;font-weight:700;color:var(--caramel)}
+        .size-opt .s-wt{font-size:11px;color:var(--muted)}
+        .size-confirm{width:100%;background:var(--brown);color:#fff;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:16px;transition:all .2s}
+        .size-confirm:active{transform:scale(0.98)}
+
+        /* TOAST */
+        .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 20px;border-radius:50px;font-size:13px;font-weight:600;z-index:400;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+        .toast.show{opacity:1}
+
+        /* LOADING SKELETON */
+        .skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:loading 1.5s infinite}
+        @keyframes loading{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    </style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav">
+    <div class="logo">Rainbow Heaven 🎂</div>
+    <div class="tagline">Homemade Cakes, Made with Love 🩷</div>
+    <button class="cartbtn" onclick="openCart()">🛒 Cart <span class="badge" id="cartCount">0</span></button>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-tag">🥰 Fresh Baked Daily</div>
+    <h1>Cakes for Every<br>Sweet Moment 💕</h1>
+    <p style="font-size: medium;">Order 1 day in advance</p>
+    <p style="font-size: medium;">Pastries available</p>
+    <p style="font-size: medium;">Malad East, Mumbai</p>
+    <div class="hero-pills">
+        <span class="hero-pill">🏠 Home Baked</span>
+        <span class="hero-pill">📞 Call to order</span>
+        <span class="hero-pill">🎂 14 Flavours</span>
+    </div>
+</div>
+
+<!-- INFO BAR -->
+<div class="info-bar">
+    <div class="info-item">
+        <div class="info-icon">📦</div>
+        <div class="info-label">Min Order</div>
+        <div class="info-val">½ Kg</div>
+    </div>
+    <div class="info-item">
+        <div class="info-icon">⏰</div>
+        <div class="info-label">Book Ahead</div>
+        <div class="info-val">1 Day</div>
+    </div>
+    <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div class="info-label">Location</div>
+        <div class="info-val">Malad East</div>
+    </div>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="search-section">
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search for cakes..." oninput="searchCakes()">
+        <span class="search-icon">🔍</span>
+    </div>
+</div>
+
+<!-- QUICK FILTERS -->
+<div class="quick-filters">
+    <div class="quick-chip active" onclick="quickFilter('all',this)">🎂 All Cakes</div>
+    <div class="quick-chip" onclick="quickFilter('bestseller',this)">⭐ Bestsellers</div>
+    <div class="quick-chip" onclick="quickFilter('popular',this)">🔥 Popular</div>
+    <div class="quick-chip" onclick="quickFilter('under500',this)">💰 Under ₹500</div>
+</div>
+
+<!-- SECTION -->
+<div class="section">
+    <div class="section-title">Our Cakes</div>
+    <div class="section-sub">Choose your favourite flavour<br>Note: Images are for reference only; actual cake may vary.</div>
+</div>
+
+<!-- SORT -->
+<div class="sort-filter">
+    <button class="sort-btn" id="sortPrice" onclick="sortCakes('price')">💰 Price</button>
+    <button class="sort-btn active" id="sortName" onclick="sortCakes('name')">🔤 Name</button>
+    <button class="sort-btn" id="sortPopular" onclick="sortCakes('popular')">⭐ Popular</button>
+</div>
+
+<div class="tabs" id="filterTabs">
+    <div class="tab active" onclick="filterCakes('all',this)">All</div>
+    <div class="tab" onclick="filterCakes('fruit',this)">Fruity</div>
+    <div class="tab" onclick="filterCakes('chocolate',this)">Chocolate</div>
+    <div class="tab" onclick="filterCakes('fusion',this)">Fusion</div>
+    <div class="tab" onclick="filterCakes('classic',this)">Classic</div>
+    <div class="tab" onclick="filterCakes('favorites',this)">🩷 Favorites</div>
+</div>
+
+<!-- CAKE GRID -->
+<div class="cakes-grid" id="cakesGrid"></div>
+
+<!-- CONTACT -->
+<div class="contact-section" id="contact-section">
+    <h4>Get in Touch 📞</h4>
+    <div class="contact-row">
+        <div class="c-icon">📱</div>
+        <div class="c-text">
+            <div class="label">Call / WhatsApp</div>
+            <div class="val">9833211057</div>
+        </div>
+    </div>
+    <div class="contact-row">
+        <div class="c-icon">📍</div>
+        <div class="c-text">
+            <div class="label">Location</div>
+            <div class="val">Panchaviti CHS Ltd, Malad East, Mumbai - 400097</div>
+        </div>
+    </div>
+    <div class="contact-row">
+        <div class="c-icon">⏰</div>
+        <div class="c-text">
+            <div class="label">Order Timing</div>
+            <div class="val">1 Day Before Delivery</div>
+        </div>
+    </div>
+</div>
+
+<!-- GOOGLE MAP -->
+<div class="contact-section">
+    <h4>Find Us on Map 📍</h4>
+    <iframe src="https://maps.google.com/maps?q=19.1890976,72.8641856&z=15&output=embed" class="map-frame"></iframe>
+    <a href="https://www.google.com/maps?q=19.1890976,72.8641856" target="_blank">
+        <button class="map-btn">Open in Google Maps 📍</button>
+    </a>
+</div>
+
+<div class="page-footer"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+    <div class="bnav-item active" id="nav-home" onclick="navTo('home')">
+        <div class="bnav-icon">🏠</div>
+        <div class="bnav-label">Home</div>
+    </div>
+    <div class="bnav-item" id="nav-cart" onclick="openCart()">
+        <div class="bnav-icon">🛒</div>
+        <div class="bnav-label">Cart</div>
+    </div>
+    <div class="bnav-item" id="nav-menu" onclick="navTo('menu')">
+        <div class="bnav-icon">🎂</div>
+        <div class="bnav-label">Menu</div>
+    </div>
+    <div class="bnav-item" id="nav-contact" onclick="navTo('contact')">
+        <div class="bnav-icon">📞</div>
+        <div class="bnav-label">Contact</div>
+    </div>
+</div>
+
+<!-- ========== CART DRAWER ========== -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCartOutside(event)">
+    <div class="cart-drawer">
+        <div class="cart-handle"></div>
+        <div class="cart-title">Your Order 🛒</div>
+        <div id="cartBody">
+            <div class="cart-empty">
+                <div class="e-icon">🛒</div>
+                <p>Your cart is empty</p>
+                <p style="font-size:12px;color:#bbb;margin-top:8px">Add some delicious cakes!</p>
+            </div>
+        </div>
+        <div id="cartTotalSection" style="display:none">
+            <!-- Discount Code -->
+            <div class="discount-section">
+                <div class="discount-input">
+                    <input type="text" id="discountCode" placeholder="Discount code (e.g. WELCOME10)">
+                    <button onclick="applyDiscount()">Apply</button>
+                </div>
+                <div id="discountMsg" class="discount-msg" style="display:none"></div>
+            </div>
+
+            <!-- Totals -->
+            <div class="cart-total">
+                <span class="total-label">Subtotal</span>
+                <span style="font-size:15px;color:var(--muted)" id="cartSubtotal">₹0</span>
+            </div>
+            <div class="cart-total" id="discountRow" style="display:none">
+                <span class="total-label" style="color:#155724">Discount</span>
+                <span style="font-size:15px;color:#155724;font-weight:700" id="discountAmt">-₹0</span>
+            </div>
+            <div class="cart-total" style="margin-top:4px">
+                <span class="total-label" style="font-weight:700;color:var(--brown)">Total</span>
+                <span class="total-val" id="cartTotalAmt">₹0</span>
+            </div>
+
+            <!-- Payment Buttons -->
+            <div class="payment-section">
+                <button class="pay-btn pay-razorpay" onclick="payWithRazorpay()">
+                    💳 Pay Online — UPI / Cards / NetBanking
+                </button>
+                <div class="payment-divider">OR</div>
+                <button class="pay-btn pay-whatsapp" onclick="checkout()">
+                    📱 Place Order via WhatsApp
+                </button>
+                <div class="pay-methods">
+                    <span class="pay-method-tag">🏧 UPI</span>
+                    <span class="pay-method-tag">💳 Debit/Credit</span>
+                    <span class="pay-method-tag">🏦 NetBanking</span>
+                    <span class="pay-method-tag">👛 Wallets</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== SIZE PICKER ========== -->
+<div class="size-modal" id="sizeModal" onclick="closeSizeOutside(event)">
+    <div class="size-sheet">
+        <h3 id="modalCakeName">Choose Size</h3>
+        <p>Select the quantity for your order</p>
+        <div class="size-options">
+            <div class="size-opt" id="halfOpt" onclick="selectSize('half')">
+                <div class="s-label">Half Kg</div>
+                <div class="s-price" id="halfPrice">₹350</div>
+                <div class="s-wt">500g · Serves 4–6</div>
+            </div>
+            <div class="size-opt selected" id="fullOpt" onclick="selectSize('full')">
+                <div class="s-label">1 Kg</div>
+                <div class="s-price" id="fullPrice">₹700</div>
+                <div class="s-wt">1000g · Serves 8–12</div>
+            </div>
+        </div>
+        <button class="size-confirm" onclick="confirmAdd()">Add to Cart ✓</button>
+    </div>
+</div>
+
+<!-- ========== PAYMENT SUCCESS MODAL ========== -->
+<div class="success-overlay" id="successOverlay">
+    <div class="success-card">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">Payment Successful!</div>
+        <div class="success-msg">Thank you for your order! 🍰<br>We'll confirm your cake via WhatsApp shortly.</div>
+        <div class="success-order-id">
+            <div class="label">Order / Payment ID</div>
+            <div class="val" id="successOrderId">—</div>
+        </div>
+        <button class="success-close" onclick="closeSuccess()">Done 🎂</button>
+        <button class="success-wa" onclick="notifyOnWhatsApp()">📱 Notify us on WhatsApp</button>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+    // ============================================================
+    // ⚠️  SETUP: Replace with your actual Razorpay Key ID
+    //     Get it from https://dashboard.razorpay.com → Settings → API Keys
+    // ============================================================
+    const RAZORPAY_KEY_ID = 'rzp_test_YourKeyHere'; // ← REPLACE THIS
+
+    const SHOP = {
+        name: 'Rainbow Heaven',
+        phone: '9833211057',
+        description: 'Homemade Cakes – Malad East, Mumbai',
+        logo: '', // optional: URL to your logo image
+    };
+
+    const CAKES = [
+      {name:'Chocolate Truffle',half:450,full:900,emoji:'🍫',tag:'chocolate',desc:'Dark chocolate ganache with truffle layers',popular:true,bestseller:true,views:245},
+      {name:'Black Forest',half:350,full:700,emoji:'🍒',tag:'chocolate',desc:'Classic German cake with cherries & cream',popular:true,views:198},
+      {name:'Red Velvet',half:650,full:1300,emoji:'❤️',tag:'classic',desc:'Cream cheese frosting on moist velvet sponge',bestseller:true,views:312},
+      {name:'White Forest',half:350,full:700,emoji:'🤍',tag:'classic',desc:'White chocolate cream with forest fruit',views:156},
+      {name:'Rasmalai',half:650,full:1300,emoji:'🥛',tag:'fusion',desc:'Indian mithai flavour in a cake form',popular:true,views:287},
+      {name:'Kaju Katli',half:650,full:1300,emoji:'💛',tag:'fusion',desc:'Cashew fudge inspired layered cake',views:178},
+      {name:'Butterscotch',half:400,full:800,emoji:'🍯',tag:'classic',desc:'Caramel praline crunch with butterscotch cream',views:203},
+      {name:'Lotus Biscoff',half:600,full:1200,emoji:'🍪',tag:'fusion',desc:'Belgian biscoff spread layered with cream',bestseller:true,views:298},
+      {name:'Gajar Halwa',half:600,full:1200,emoji:'🥕',tag:'fusion',desc:'Winter favourite carrot halwa in cake form',views:145},
+      {name:'Cheese Cake',half:600,full:1200,emoji:'🧀',tag:'classic',desc:'Creamy New York style baked cheesecake',views:234},
+      {name:'Pineapple',half:350,full:700,emoji:'🍍',tag:'fruit',desc:'Fresh pineapple chunks with whipped cream',views:189},
+      {name:'Blueberry',half:350,full:700,emoji:'🫐',tag:'fruit',desc:'Blueberry compote on vanilla sponge',views:167},
+      {name:'Strawberry',half:350,full:700,emoji:'🍓',tag:'fruit',desc:'Fresh strawberry cream layer cake',popular:true,views:278},
+      {name:'Mix Fruit',half:500,full:1000,emoji:'🍑',tag:'fruit',desc:'Seasonal fruits with cream frosting',views:192},
+    ];
+
+    const IMG = {
+      'Blueberry':'file:///android_res/drawable/blueberrycake.png',
+      'Black Forest':'file:///android_res/drawable/blackforestcake.png',
+      'Pineapple':'file:///android_res/drawable/pineapplecake.png',
+      'Butterscotch':'file:///android_res/drawable/butterscotch.png',
+      'Cheese Cake':'file:///android_res/drawable/cheesecake.png',
+      'Mix Fruit':'file:///android_res/drawable/mixfruitcake.png',
+      'Gajar Halwa':'file:///android_res/drawable/gajarhalwacake.png',
+      'Kaju Katli':'file:///android_res/drawable/kajukatlicake.png',
+      'Chocolate Truffle':'file:///android_res/drawable/chocolatetrufflecake.png',
+      'Lotus Biscoff':'file:///android_res/drawable/lotusbiscoff.png',
+      'Rasmalai':'file:///android_res/drawable/rasmalaicake.png',
+      'Red Velvet':'file:///android_res/drawable/redvelvet.png',
+      'Strawberry':'file:///android_res/drawable/strawberrycake.png',
+      'White Forest':'file:///android_res/drawable/whiteforest.png'
+    };
+
+    // ─── State ───────────────────────────────────────────────
+    let cart = [];
+    let selectedCake = null;
+    let selectedSize = 'full';
+    let currentFilter = 'all';
+    let currentSort = 'name';
+    let favorites = [];
+    let discountApplied = false;
+    let discountPercent = 0;
+    let lastPaymentId = '';
+
+    try { favorites = JSON.parse(localStorage.getItem('rh_favorites') || '[]'); } catch(e) {}
+
+    // ─── Render ──────────────────────────────────────────────
+    function cardHTML(cake) {
+      const isFav = favorites.includes(cake.name);
+      const imgPath = IMG[cake.name] || '';
+      return `
+        <div class="cake-card" onclick="openSize('${cake.name}')">
+          <button class="fav-btn ${isFav?'active':''}" onclick="toggleFavorite(event,'${cake.name}')">
+            ${isFav?'❤️':'🤍'}
+          </button>
+          ${imgPath ? `<img class="cake-img" src="${imgPath}" alt="${cake.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+          <div class="cake-img-placeholder" style="${imgPath?'display:none':'display:flex'}">${cake.emoji}</div>
+          <div class="cake-body">
+            <div class="cake-name">${cake.name}</div>
+            <div class="cake-desc">${cake.desc}</div>
+            <div class="cake-prices">
+              <div class="price-row"><span class="price-label">½ kg</span><span class="price-val">₹${cake.half}</span></div>
+              <div class="price-row"><span class="price-label">1 kg</span><span class="price-val">₹${cake.full}</span></div>
+            </div>
+            <button class="add-btn" onclick="event.stopPropagation();openSize('${cake.name}')">🛒 Add to Cart</button>
+          </div>
+        </div>`;
+    }
+
+    function renderCakes(filter = 'all') {
+      const grid = document.getElementById('cakesGrid');
+      if (!grid) return;
+      let list = filter === 'all' ? [...CAKES]
+               : filter === 'favorites' ? CAKES.filter(c => favorites.includes(c.name))
+               : CAKES.filter(c => c.tag === filter);
+
+      if (currentSort === 'price') list.sort((a,b) => a.half - b.half);
+      else if (currentSort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+      else if (currentSort === 'popular') list.sort((a,b) => (b.popular?1:0)-(a.popular?1:0));
+
+      grid.innerHTML = list.map(cardHTML).join('');
+    }
+
+    function toggleFavorite(e, name) {
+      e.stopPropagation();
+      const idx = favorites.indexOf(name);
+      if (idx > -1) { favorites.splice(idx,1); showToast('Removed from favorites 💔'); }
+      else { favorites.push(name); showToast('Added to favorites ❤️'); }
+      try { localStorage.setItem('rh_favorites', JSON.stringify(favorites)); } catch(err) {}
+      renderCakes(currentFilter);
+    }
+
+    function filterCakes(tag, el) {
+      currentFilter = tag;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      renderCakes(tag);
+    }
+
+    function quickFilter(type, el) {
+      document.querySelectorAll('.quick-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      const grid = document.getElementById('cakesGrid');
+      let list = [...CAKES];
+      if (type === 'bestseller') list = CAKES.filter(c => c.bestseller);
+      else if (type === 'popular') list = CAKES.filter(c => c.popular);
+      else if (type === 'under500') list = CAKES.filter(c => c.half < 500);
+      grid.innerHTML = list.map(cardHTML).join('');
+    }
+
+    function sortCakes(type) {
+      currentSort = type;
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      const id = 'sort' + type.charAt(0).toUpperCase() + type.slice(1);
+      document.getElementById(id)?.classList.add('active');
+      renderCakes(currentFilter);
+    }
+
+    function searchCakes() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      if (!q) { renderCakes(currentFilter); return; }
+      const list = CAKES.filter(c =>
+        c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q)
+      );
+      document.getElementById('cakesGrid').innerHTML = list.map(cardHTML).join('');
+    }
+
+    // ─── Size Modal ──────────────────────────────────────────
+    function openSize(name) {
+      selectedCake = CAKES.find(c => c.name === name);
+      if (!selectedCake) return;
+      selectedSize = 'full';
+      document.getElementById('modalCakeName').textContent = selectedCake.name + ' ' + selectedCake.emoji;
+      document.getElementById('halfPrice').textContent = '₹' + selectedCake.half;
+      document.getElementById('fullPrice').textContent = '₹' + selectedCake.full;
+      document.getElementById('halfOpt').classList.remove('selected');
+      document.getElementById('fullOpt').classList.add('selected');
+      document.getElementById('sizeModal').classList.add('open');
+    }
+
+    function selectSize(s) {
+      selectedSize = s;
+      document.getElementById('halfOpt').classList.toggle('selected', s === 'half');
+      document.getElementById('fullOpt').classList.toggle('selected', s === 'full');
+    }
+
+    function confirmAdd() {
+      if (!selectedCake) return;
+      const price = selectedSize === 'half' ? selectedCake.half : selectedCake.full;
+      const label = selectedSize === 'half' ? '½ Kg' : '1 Kg';
+      cart.push({ name: selectedCake.name, size: label, price, emoji: selectedCake.emoji });
+      document.getElementById('sizeModal').classList.remove('open');
+      updateCart();
+      showToast(selectedCake.emoji + ' ' + selectedCake.name + ' added!');
+    }
+
+    function closeSizeOutside(e) {
+      if (e.target === document.getElementById('sizeModal'))
+        document.getElementById('sizeModal').classList.remove('open');
+    }
+
+    // ─── Discount ────────────────────────────────────────────
+    const DISCOUNT_CODES = { 'WELCOME10': 10, 'WEEKEND10': 10, 'FESTIVE15': 15 };
+
+    function applyDiscount() {
+      const code = document.getElementById('discountCode').value.trim().toUpperCase();
+      const msg = document.getElementById('discountMsg');
+      if (DISCOUNT_CODES[code]) {
+        discountApplied = true;
+        discountPercent = DISCOUNT_CODES[code];
+        msg.className = 'discount-msg success';
+        msg.textContent = '✓ ' + discountPercent + '% discount applied!';
+        msg.style.display = 'block';
+        updateCart();
+        showToast(discountPercent + '% discount applied! 🎉');
+      } else {
+        msg.className = 'discount-msg error';
+        msg.textContent = '✗ Invalid discount code';
+        msg.style.display = 'block';
+      }
+    }
+
+    // ─── Cart ────────────────────────────────────────────────
+    function getTotal() {
+      const sub = cart.reduce((s, i) => s + i.price, 0);
+      const disc = discountApplied ? Math.round(sub * discountPercent / 100) : 0;
+      return { sub, disc, total: sub - disc };
+    }
+
+    function updateCart() {
+      const count = cart.length;
+      document.getElementById('cartCount').textContent = count;
+      const body = document.getElementById('cartBody');
+      const ts = document.getElementById('cartTotalSection');
+
+      if (count === 0) {
+        body.innerHTML = `<div class="cart-empty"><div class="e-icon">🛒</div><p>Your cart is empty</p><p style="font-size:12px;color:#bbb;margin-top:8px">Add some delicious cakes!</p></div>`;
+        ts.style.display = 'none';
+        return;
+      }
+
+      body.innerHTML = cart.map((item, i) => `
+        <div class="cart-item">
+          <span style="font-size:22px">${item.emoji}</span>
+          <div style="flex:1">
+            <div class="ci-name">${item.name}</div>
+            <div class="ci-size">${item.size}</div>
+          </div>
+          <span class="ci-price">₹${item.price}</span>
+          <button class="ci-remove" onclick="removeItem(${i})">✕</button>
+        </div>
+      `).join('');
+
+      const {sub, disc, total} = getTotal();
+      document.getElementById('cartSubtotal').textContent = '₹' + sub;
+      document.getElementById('cartTotalAmt').textContent = '₹' + total;
+
+      const discRow = document.getElementById('discountRow');
+      if (disc > 0) {
+        discRow.style.display = 'flex';
+        document.getElementById('discountAmt').textContent = '-₹' + disc;
+      } else {
+        discRow.style.display = 'none';
+      }
+      ts.style.display = 'block';
+    }
+
+    function removeItem(i) {
+      cart.splice(i, 1);
+      updateCart();
+      showToast('Item removed from cart');
+    }
+
+    function openCart() {
+      document.getElementById('cartOverlay').classList.add('open');
+    }
+
+    function closeCartOutside(e) {
+      if (e.target === document.getElementById('cartOverlay'))
+        document.getElementById('cartOverlay').classList.remove('open');
+    }
+
+    // ─── WhatsApp Checkout ───────────────────────────────────
+    function checkout() {
+      if (cart.length === 0) return;
+      const {total, disc} = getTotal();
+      const items = cart.map(i => `• ${i.name} (${i.size}) — ₹${i.price}`).join('%0A');
+      const discLine = disc > 0 ? `%0ADiscount: -₹${disc}` : '';
+      const msg = `Hello Rainbow Heaven! 🎂%0A%0AI'd like to order:%0A${items}${discLine}%0A%0A*Total: ₹${total}*%0A%0APlease confirm availability. Thank you!`;
+      window.open(`https://wa.me/91${SHOP.phone}?text=${msg}`, '_blank');
+    }
+
+    // ─── Razorpay Payment ────────────────────────────────────
+    function payWithRazorpay() {
+      if (cart.length === 0) { showToast('Your cart is empty!'); return; }
+
+      const {total} = getTotal();
+      const orderDesc = cart.map(i => `${i.name} ${i.size}`).join(', ');
+
+      // ⚠️  In production: create an order on your backend first and pass order_id here.
+      //     For a simple home-baker setup, you can skip order_id (works with just key + amount).
+      const options = {
+        key: RAZORPAY_KEY_ID,
+        amount: total * 100,          // Razorpay expects paise (₹1 = 100 paise)
+        currency: 'INR',
+        name: SHOP.name,
+        description: orderDesc,
+        image: SHOP.logo || undefined,
+
+        // ── Prefill customer details (optional, makes checkout faster) ──
+        prefill: {
+          contact: '',                // customer fills this in
+          email: '',
+        },
+
+        notes: {
+          order_items: orderDesc,
+          address: 'Malad East, Mumbai',
+        },
+
+        theme: {
+          color: '#3B1F0A',           // Your brand brown colour
+        },
+
+        // ── Payment success handler ──────────────────────────
+        handler: function(response) {
+          lastPaymentId = response.razorpay_payment_id;
+          document.getElementById('successOrderId').textContent = lastPaymentId;
+
+          // Close cart, show success
+          document.getElementById('cartOverlay').classList.remove('open');
+          document.getElementById('successOverlay').classList.add('open');
+
+          // Clear cart
+          cart = [];
+          discountApplied = false;
+          discountPercent = 0;
+          updateCart();
+
+          showToast('Payment successful! 🎉');
+        },
+
+        // ── Modal closed without payment ────────────────────
+        modal: {
+          ondismiss: function() {
+            showToast('Payment cancelled');
+          }
+        }
+      };
+
+      try {
+        const rzp = new Razorpay(options);
+
+        // ── Payment failure handler ──────────────────────────
+        rzp.on('payment.failed', function(response) {
+          showToast('Payment failed. Please try again.');
+          console.error('Razorpay error:', response.error);
+        });
+
+        rzp.open();
+      } catch(err) {
+        // Razorpay SDK not loaded or key is placeholder
+        alert('Payment gateway not configured yet.\n\nTo enable online payments:\n1. Sign up at razorpay.com\n2. Get your Key ID from the dashboard\n3. Replace RAZORPAY_KEY_ID in this file with your key\n\nFor now, please use WhatsApp to place your order.');
+      }
+    }
+
+    // ─── Success Modal ───────────────────────────────────────
+    function closeSuccess() {
+      document.getElementById('successOverlay').classList.remove('open');
+    }
+
+    function notifyOnWhatsApp() {
+      const msg = `Hello Rainbow Heaven! 🎂%0A%0AI just paid online for my cake order.%0A%0A*Payment ID: ${lastPaymentId}*%0A%0APlease confirm my order. Thank you!`;
+      window.open(`https://wa.me/91${SHOP.phone}?text=${msg}`, '_blank');
+      closeSuccess();
+    }
+
+    // ─── Helpers ─────────────────────────────────────────────
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function navTo(page) {
+      document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('nav-' + page)?.classList.add('active');
+      if (page === 'home') window.scrollTo({top:0,behavior:'smooth'});
+      else if (page === 'menu') document.getElementById('cakesGrid')?.scrollIntoView({behavior:'smooth',block:'start'});
+      else if (page === 'contact') document.getElementById('contact-section')?.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    // ─── Init ────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', renderCakes);
+    if (document.readyState !== 'loading') renderCakes();
+</script>
+</body>
+</html>
